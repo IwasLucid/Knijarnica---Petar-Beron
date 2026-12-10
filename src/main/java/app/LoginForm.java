@@ -70,14 +70,18 @@ public class LoginForm extends javax.swing.JFrame {
 
         pnlMain.setLayout(new java.awt.BorderLayout());
 
+        lblTitle.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
+        lblTitle.setForeground(new java.awt.Color(25, 55, 95));
         lblTitle.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         lblTitle.setText("Книжарница \"Петър Берон\"");
         pnlMain.add(lblTitle, java.awt.BorderLayout.NORTH);
 
         pwdPass.addActionListener(this::pwdPassActionPerformed);
 
+        lblPass.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         lblPass.setText("Парола");
 
+        lblUser.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         lblUser.setText("Потребител");
 
         javax.swing.GroupLayout pnlFieldsLayout = new javax.swing.GroupLayout(pnlFields);
@@ -98,7 +102,7 @@ public class LoginForm extends javax.swing.JFrame {
         pnlFieldsLayout.setVerticalGroup(
             pnlFieldsLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, pnlFieldsLayout.createSequentialGroup()
-                .addContainerGap(69, Short.MAX_VALUE)
+                .addContainerGap(60, Short.MAX_VALUE)
                 .addGroup(pnlFieldsLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(txtUser, javax.swing.GroupLayout.PREFERRED_SIZE, 33, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(lblUser))
@@ -111,9 +115,15 @@ public class LoginForm extends javax.swing.JFrame {
 
         pnlMain.add(pnlFields, java.awt.BorderLayout.CENTER);
 
+        btnLogin.setBackground(new java.awt.Color(25, 55, 95));
+        btnLogin.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
+        btnLogin.setForeground(new java.awt.Color(255, 255, 255));
         btnLogin.setText("Вход");
         btnLogin.addActionListener(this::btnLoginActionPerformed);
 
+        btnRegister.setBackground(new java.awt.Color(25, 55, 95));
+        btnRegister.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
+        btnRegister.setForeground(new java.awt.Color(255, 255, 255));
         btnRegister.setText("Регистрация");
         btnRegister.addActionListener(this::btnRegisterActionPerformed);
 

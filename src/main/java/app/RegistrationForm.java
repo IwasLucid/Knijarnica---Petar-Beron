@@ -100,31 +100,44 @@ public class RegistrationForm extends javax.swing.JFrame {
             }
         });
 
+        lblUsername.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         lblUsername.setText("Потребителско име");
 
-        lblTitle.setFont(new java.awt.Font("Segoe UI", 0, 24)); // NOI18N
+        lblTitle.setFont(new java.awt.Font("Segoe UI", 1, 24)); // NOI18N
+        lblTitle.setForeground(new java.awt.Color(25, 55, 95));
         lblTitle.setText("РЕГИСТРАЦИЯ");
         lblTitle.setToolTipText("");
 
         txtUsername.addActionListener(this::txtUsernameActionPerformed);
 
+        lblFullName.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         lblFullName.setText("Пълно Име");
 
+        lblPass.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         lblPass.setText("Парола");
 
+        cmbRole.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         cmbRole.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Админ", "Клиент" }));
         cmbRole.setToolTipText("избери");
 
+        lblRole.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         lblRole.setText("Тип Потребител");
 
+        lblPhone.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         lblPhone.setText("Телефон");
 
+        lblEmail.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         lblEmail.setText("Имейл");
 
+        lblPhotoPreview.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
+        lblPhotoPreview.setForeground(new java.awt.Color(25, 55, 95));
         lblPhotoPreview.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         lblPhotoPreview.setText("Преглед на снимка");
         lblPhotoPreview.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(110, 165, 215)));
 
+        btnChoosePhoto.setBackground(new java.awt.Color(25, 55, 95));
+        btnChoosePhoto.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
+        btnChoosePhoto.setForeground(new java.awt.Color(255, 255, 255));
         btnChoosePhoto.setText("Избери Снимка");
         btnChoosePhoto.addActionListener(this::btnChoosePhotoActionPerformed);
 
