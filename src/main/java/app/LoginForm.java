@@ -179,7 +179,7 @@ public class LoginForm extends javax.swing.JFrame {
         if (user.isAdmin()) {
             new AdminForm(db).setVisible(true);
         } else {
-            new ClientForm().setVisible(true);
+            new ClientForm(db).setVisible(true);
         }
         dispose();
         
