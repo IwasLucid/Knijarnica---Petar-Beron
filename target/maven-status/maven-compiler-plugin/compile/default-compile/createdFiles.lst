@@ -1,1 +1,17 @@
-app\Knijarnica.class
+<<<<<<< Updated upstream
+=======
+app/AdminForm$2.class
+app/ClientForm.class
+app/AdminForm$1.class
+app/UserRepository.class
+app/BookRepository.class
+app/Book.class
+app/User.class
+app/Connect.class
+app/RegistrationForm.class
+app/RegistrationForm$1.class
+app/Images.class
+app/ClientForm$1.class
+app/LoginForm.class
+app/AdminForm.class
+>>>>>>> Stashed changes
