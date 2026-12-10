@@ -1,1 +1,9 @@
 app\Knijarnica.class
+app\Connect.class
+app\Book.class
+app\AdminForm$2.class
+app\AdminForm$1.class
+app\BookRepository.class
+app\UserRepository.class
+app\User.class
+app\AdminForm.class
