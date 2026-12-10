@@ -242,7 +242,24 @@ public class AdminForm extends javax.swing.JFrame {
     }//GEN-LAST:event_tblBooksMouseClicked
 
     private void btnAddActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddActionPerformed
-        
+        int row = tblBooks.getSelectedRow();
+        if(row == 0){
+            lblStatus.setText("Изберете поле");
+            return;
+        };
+        Book b = books.get(row);
+            if (b == null) {
+                return;
+            }
+            try {
+                bookRepo.add(b); // INSERT
+            } catch (SQLException ex) {
+                showError(ex);
+                return;
+            }
+            loadBooks();
+            clearFields();
+            JOptionPane.showMessageDialog(this, "Книгата е добавена.");
     }//GEN-LAST:event_btnAddActionPerformed
 
     private void btnUpdateActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnUpdateActionPerformed
@@ -250,11 +267,33 @@ public class AdminForm extends javax.swing.JFrame {
     }//GEN-LAST:event_btnUpdateActionPerformed
 
     private void btnDeleteActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDeleteActionPerformed
-       
+         int row = tblBooks.getSelectedRow();
+        if(row == 0){
+            lblStatus.setText("Изберете поле");
+            return;
+        };
+        Book book = books.get(row);
+        if (book == null) {
+            return;
+        }
+        int answer = JOptionPane.showConfirmDialog(this, "Да изтрия ли „" + book + "“?",
+                "Изтриване", JOptionPane.YES_NO_OPTION);
+        if (answer != JOptionPane.YES_OPTION) {
+            return;
+        }
+        try {
+  
+            bookRepo.delete(book.getBookId());
+        } catch (SQLException ex) {
+            showError(ex);
+            return;
+        }
+        loadBooks();
+        clearFields();
     }//GEN-LAST:event_btnDeleteActionPerformed
 
     private void btnClearActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnClearActionPerformed
-      
+        clearFields();
     }//GEN-LAST:event_btnClearActionPerformed
 
     private void btnExportActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnExportActionPerformed
@@ -281,7 +320,30 @@ public class AdminForm extends javax.swing.JFrame {
        lblCount.setText("Книги: " + books.size());
         
     }
-    
+    private void loadBooks(){
+        try{
+            books = bookRepo.loadAll();
+            
+        }catch (SQLException ex) {
+            showError(ex);
+            return;
+        }
+       booksModel.setRowCount(0);
+       for(Book b : books){
+           booksModel.addRow(b.getProperties());
+       }
+       lblCount.setText("Книги: " + books.size());
+
+    }
+      private void clearFields() {
+        txtTitle.setText("");
+        txtAuthor.setText("");
+        txtGenre.setText("");
+        txtYear.setText("");
+        txtPrice.setText("");
+        txtQuantity.setText("");
+        tblBooks.clearSelection();
+    }
     /**
      * @param args the command line arguments
      */

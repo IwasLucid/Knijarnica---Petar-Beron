@@ -56,4 +56,12 @@ public class BookRepository {
             return stmt.executeUpdate();
     }
     }
+    
+        public int delete(int bookId) throws SQLException {
+        String sql = "DELETE FROM Books WHERE BookId = ?";
+        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setInt(1, bookId);
+            return stmt.executeUpdate();
+        }
+    }
 }
