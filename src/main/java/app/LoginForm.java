@@ -177,12 +177,12 @@ public class LoginForm extends javax.swing.JFrame {
             return;
         }
         Arrays.fill(pwd, '\0');
-       if(user.isAdmin()){
-           new AdminForm(db).setVisible(true);
-//       }else{
-//           new ClientForm().setVisible(true);
-//       }    
-       dispose();}
+        if (user.isAdmin()) {
+            new AdminForm(db).setVisible(true);
+        } else {
+            new ClientForm().setVisible(true);
+        }
+        dispose();
         
     }//GEN-LAST:event_btnLoginActionPerformed
 
