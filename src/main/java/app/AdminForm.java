@@ -10,6 +10,7 @@ import java.nio.file.Path;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
+import javax.swing.DefaultListModel;
 import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
 
@@ -21,7 +22,9 @@ public class AdminForm extends javax.swing.JFrame {
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(AdminForm.class.getName());
     private final Connect db;
     private final BookRepository bookRepo;
+    private final OrderRepository orderRepo;
     private List<Book> books = new ArrayList<>();
+    private List<Order> orders = new ArrayList<>();
     String[] COLUMNS = {"№", "Заглавие", "Автор", "Жанр", "Година", "Цена", "Брой"};
     private final DefaultTableModel booksModel = new DefaultTableModel(COLUMNS, 0){
             @Override
@@ -29,16 +32,20 @@ public class AdminForm extends javax.swing.JFrame {
                 return false;
             }
         };
-    /**
-     * Creates new form AdminForm
-     */
+    private final DefaultListModel<Order> ordersModel = new DefaultListModel<>();
+    
+    private int broiPoruchki =0;
+            
+    
     public AdminForm(Connect db) {
         this.db=db;
         bookRepo = new BookRepository(db);
+        orderRepo = new OrderRepository(db);
         initComponents();
         tblBooks.setModel(booksModel);
+        lstOrders.setModel(ordersModel);
         setSize(1100, 650);
-        fillBookTable();
+        load();
     }
 
     /**
@@ -63,8 +70,8 @@ public class AdminForm extends javax.swing.JFrame {
         tblBooks = new javax.swing.JTable();
         pnlOrders = new javax.swing.JPanel();
         lblOrders = new javax.swing.JLabel();
-        scrOrders = new javax.swing.JScrollPane();
-        tblOrders = new javax.swing.JTable();
+        jScrollPane2 = new javax.swing.JScrollPane();
+        lstOrders = new javax.swing.JList<>();
         pnlEdit = new javax.swing.JPanel();
         pnlFields = new javax.swing.JPanel();
         lblTitle = new javax.swing.JLabel();
@@ -132,9 +139,9 @@ public class AdminForm extends javax.swing.JFrame {
         lblOrders.setText("Всички поръчки");
         pnlOrders.add(lblOrders, java.awt.BorderLayout.NORTH);
 
-        scrOrders.setViewportView(tblOrders);
+        jScrollPane2.setViewportView(lstOrders);
 
-        pnlOrders.add(scrOrders, java.awt.BorderLayout.CENTER);
+        pnlOrders.add(jScrollPane2, java.awt.BorderLayout.CENTER);
 
         pnlTables.add(pnlOrders);
 
@@ -223,7 +230,8 @@ public class AdminForm extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnLogoutActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLogoutActionPerformed
-       
+       new LoginForm(db).setVisible(true);
+        dispose();
     }//GEN-LAST:event_btnLogoutActionPerformed
 
     private void tblBooksMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tblBooksMouseClicked
@@ -242,28 +250,42 @@ public class AdminForm extends javax.swing.JFrame {
     }//GEN-LAST:event_tblBooksMouseClicked
 
     private void btnAddActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddActionPerformed
-        int row = tblBooks.getSelectedRow();
-        if(row == 0){
-            lblStatus.setText("Изберете поле");
-            return;
-        };
-        Book b = books.get(row);
+         Book b = readFields();
             if (b == null) {
                 return;
             }
             try {
-                bookRepo.add(b); // INSERT
+                bookRepo.add(b);
             } catch (SQLException ex) {
                 showError(ex);
                 return;
             }
-            loadBooks();
+            load();
             clearFields();
             JOptionPane.showMessageDialog(this, "Книгата е добавена.");
     }//GEN-LAST:event_btnAddActionPerformed
 
     private void btnUpdateActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnUpdateActionPerformed
-        
+        int row = tblBooks.getSelectedRow();
+        if (row < 0) {
+            JOptionPane.showMessageDialog(this, "Първо изберете книга от таблицата.");
+            return;
+        }
+        Book selected = books.get(row);
+        if(selected == null) return;
+        Book b = readFields();
+        if(b==null)return;
+        b.setBookId(selected.getBookId());
+        try{
+           bookRepo.update(b);
+           
+        }catch(SQLException ex){
+            showError(ex);
+        }
+        load();
+        clearFields();
+        JOptionPane.showMessageDialog(this, "Книгата е усшешно обновена.");
+
     }//GEN-LAST:event_btnUpdateActionPerformed
 
     private void btnDeleteActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDeleteActionPerformed
@@ -288,7 +310,7 @@ public class AdminForm extends javax.swing.JFrame {
             showError(ex);
             return;
         }
-        loadBooks();
+        load();
         clearFields();
     }//GEN-LAST:event_btnDeleteActionPerformed
 
@@ -306,6 +328,7 @@ public class AdminForm extends javax.swing.JFrame {
                 "Грешка в базата", JOptionPane.ERROR_MESSAGE);
     }
      
+     
     private void fillBookTable(){
           try {
             books = bookRepo.loadAll();
@@ -320,21 +343,28 @@ public class AdminForm extends javax.swing.JFrame {
        lblCount.setText("Книги: " + books.size());
         
     }
-    private void loadBooks(){
+    private void load(){
+        
+        booksModel.setRowCount(0);
+        ordersModel.clear();
         try{
             books = bookRepo.loadAll();
+            orders = orderRepo.loadAll();
+            broiPoruchki = orderRepo.CountOrders();
             
         }catch (SQLException ex) {
             showError(ex);
             return;
         }
-       booksModel.setRowCount(0);
        for(Book b : books){
            booksModel.addRow(b.getProperties());
        }
-       lblCount.setText("Книги: " + books.size());
-
+       for(Order o : orders){
+           ordersModel.addElement(o);
+        }
+       lblCount.setText("Книги: " + books.size() + " | " + "Поръчки" + broiPoruchki);
     }
+    
       private void clearFields() {
         txtTitle.setText("");
         txtAuthor.setText("");
@@ -343,6 +373,31 @@ public class AdminForm extends javax.swing.JFrame {
         txtPrice.setText("");
         txtQuantity.setText("");
         tblBooks.clearSelection();
+    }
+      
+     private Book readFields() {
+        String title = txtTitle.getText().trim();
+        String author = txtAuthor.getText().trim();
+        String genre = txtGenre.getText().trim();
+        if (title.isEmpty() || author.isEmpty() || genre.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Попълнете заглавие, автор и жанр.");
+            return null;
+        }
+        try {
+            int year = Integer.parseInt(txtYear.getText().trim());
+            double price = Double.parseDouble(txtPrice.getText().trim());
+            int quantity = Integer.parseInt(txtQuantity.getText().trim());
+            if (price < 0 || quantity < 0) {
+                JOptionPane.showMessageDialog(this, "Цената и броят не може да са отрицателни.");
+                return null;
+            }
+            return new Book(title, author, genre, year, price, quantity);
+        } catch (NumberFormatException ex) {
+            JOptionPane.showMessageDialog(this, "Година, цена(използвайте '.' вместо ',') и брой трябва да са числа .");
+            return null;
+        }
+        
+        
     }
     /**
      * @param args the command line arguments
@@ -397,6 +452,7 @@ public class AdminForm extends javax.swing.JFrame {
     private javax.swing.JButton btnLogout;
     private javax.swing.JButton btnUpdate;
     private javax.swing.JScrollPane jScrollPane1;
+    private javax.swing.JScrollPane jScrollPane2;
     private javax.swing.JTextArea jTextArea1;
     private javax.swing.JLabel lblAuthor;
     private javax.swing.JLabel lblBooks;
@@ -411,6 +467,7 @@ public class AdminForm extends javax.swing.JFrame {
     private javax.swing.JLabel lblTitle;
     private javax.swing.JLabel lblWelcome;
     private javax.swing.JLabel lblYear;
+    private javax.swing.JList<Order> lstOrders;
     private javax.swing.JPanel pnlBooks;
     private javax.swing.JPanel pnlEdit;
     private javax.swing.JPanel pnlEditButtons;
@@ -420,9 +477,7 @@ public class AdminForm extends javax.swing.JFrame {
     private javax.swing.JPanel pnlStatus;
     private javax.swing.JPanel pnlTables;
     private javax.swing.JScrollPane scrBooks;
-    private javax.swing.JScrollPane scrOrders;
     private javax.swing.JTable tblBooks;
-    private javax.swing.JTable tblOrders;
     private javax.swing.JTextField txtAuthor;
     private javax.swing.JTextField txtGenre;
     private javax.swing.JTextField txtPrice;
