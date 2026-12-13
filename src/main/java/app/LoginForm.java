@@ -177,7 +177,7 @@ public class LoginForm extends javax.swing.JFrame {
         }
         Arrays.fill(pwd, '\0');
         if (user.isAdmin()) {
-            new AdminForm(db).setVisible(true);
+            new AdminForm(db,  user).setVisible(true);
         } else {
             new ClientForm(db).setVisible(true);
         }

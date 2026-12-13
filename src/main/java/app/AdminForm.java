@@ -4,9 +4,8 @@
  */
 package app;
 
-import com.formdev.flatlaf.FlatLightLaf;
-import java.nio.file.Files;
-import java.nio.file.Path;
+import java.io.IOException;
+import java.io.PrintWriter;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
@@ -21,6 +20,7 @@ import javax.swing.table.DefaultTableModel;
 public class AdminForm extends javax.swing.JFrame {
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(AdminForm.class.getName());
     private final Connect db;
+    private final User user;
     private final BookRepository bookRepo;
     private final OrderRepository orderRepo;
     private List<Book> books = new ArrayList<>();
@@ -37,15 +37,18 @@ public class AdminForm extends javax.swing.JFrame {
     private int broiPoruchki =0;
             
     
-    public AdminForm(Connect db) {
+    public AdminForm(Connect db, User user) {
         this.db=db;
+        this.user = user;
         bookRepo = new BookRepository(db);
         orderRepo = new OrderRepository(db);
         initComponents();
         tblBooks.setModel(booksModel);
         lstOrders.setModel(ordersModel);
-        setSize(1100, 650);
+        setSize(1200, 650);
         load();
+        loadUser();
+        
     }
 
     /**
@@ -88,8 +91,8 @@ public class AdminForm extends javax.swing.JFrame {
         txtQuantity = new javax.swing.JTextField();
         pnlEditButtons = new javax.swing.JPanel();
         btnAdd = new javax.swing.JButton();
-        btnUpdate = new javax.swing.JButton();
         btnDelete = new javax.swing.JButton();
+        btnUpdate = new javax.swing.JButton();
         btnClear = new javax.swing.JButton();
         btnExport = new javax.swing.JButton();
         pnlStatus = new javax.swing.JPanel();
@@ -103,23 +106,60 @@ public class AdminForm extends javax.swing.JFrame {
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setTitle("Админ Панел");
+        getContentPane().setLayout(new java.awt.BorderLayout(0, 20));
 
-        pnlHeader.setLayout(new java.awt.BorderLayout(12, 10));
-        pnlHeader.add(lblPhoto, java.awt.BorderLayout.WEST);
+        pnlHeader.setBackground(new java.awt.Color(25, 55, 95));
+        pnlHeader.setBorder(javax.swing.BorderFactory.createEmptyBorder(10, 15, 10, 15));
+        pnlHeader.setForeground(new java.awt.Color(255, 255, 255));
+        pnlHeader.setToolTipText("");
+        pnlHeader.setPreferredSize(new java.awt.Dimension(315, 75));
 
-        lblWelcome.setText("Добре дошли 1 ");
-        pnlHeader.add(lblWelcome, java.awt.BorderLayout.CENTER);
+        lblWelcome.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        lblWelcome.setForeground(new java.awt.Color(255, 255, 255));
+        lblWelcome.setText("Добре дошли");
 
+        btnLogout.setBackground(new java.awt.Color(25, 55, 95));
+        btnLogout.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnLogout.setForeground(new java.awt.Color(255, 255, 255));
         btnLogout.setText("Изход от профила");
+        btnLogout.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(255, 255, 255)));
+        btnLogout.setContentAreaFilled(false);
+        btnLogout.setCursor(new java.awt.Cursor(java.awt.Cursor.DEFAULT_CURSOR));
+        btnLogout.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
+        btnLogout.setMaximumSize(new java.awt.Dimension(129, 25));
+        btnLogout.setPreferredSize(new java.awt.Dimension(180, 25));
         btnLogout.addActionListener(this::btnLogoutActionPerformed);
-        pnlHeader.add(btnLogout, java.awt.BorderLayout.EAST);
+
+        javax.swing.GroupLayout pnlHeaderLayout = new javax.swing.GroupLayout(pnlHeader);
+        pnlHeader.setLayout(pnlHeaderLayout);
+        pnlHeaderLayout.setHorizontalGroup(
+            pnlHeaderLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(pnlHeaderLayout.createSequentialGroup()
+                .addComponent(lblPhoto)
+                .addGap(12, 12, 12)
+                .addComponent(lblWelcome, javax.swing.GroupLayout.PREFERRED_SIZE, 591, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 167, Short.MAX_VALUE)
+                .addComponent(btnLogout, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+        );
+        pnlHeaderLayout.setVerticalGroup(
+            pnlHeaderLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(pnlHeaderLayout.createSequentialGroup()
+                .addGroup(pnlHeaderLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(lblPhoto, javax.swing.GroupLayout.PREFERRED_SIZE, 55, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addGroup(pnlHeaderLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                        .addComponent(lblWelcome, javax.swing.GroupLayout.PREFERRED_SIZE, 55, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(btnLogout, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                .addContainerGap())
+        );
 
         getContentPane().add(pnlHeader, java.awt.BorderLayout.NORTH);
 
-        pnlTables.setLayout(new java.awt.GridLayout(2, 1, 0, 10));
+        pnlTables.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 10, 1, 20));
+        pnlTables.setLayout(new java.awt.GridLayout(2, 1, 10, 10));
 
         pnlBooks.setLayout(new java.awt.BorderLayout());
 
+        lblBooks.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         lblBooks.setText("Книги");
         pnlBooks.add(lblBooks, java.awt.BorderLayout.NORTH);
 
@@ -136,6 +176,7 @@ public class AdminForm extends javax.swing.JFrame {
 
         pnlOrders.setLayout(new java.awt.BorderLayout(0, 5));
 
+        lblOrders.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         lblOrders.setText("Всички поръчки");
         pnlOrders.add(lblOrders, java.awt.BorderLayout.NORTH);
 
@@ -147,6 +188,7 @@ public class AdminForm extends javax.swing.JFrame {
 
         getContentPane().add(pnlTables, java.awt.BorderLayout.CENTER);
 
+        pnlEdit.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 10));
         pnlEdit.setLayout(new java.awt.BorderLayout(10, 1));
 
         pnlFields.setLayout(new java.awt.GridLayout(6, 2, 6, 6));
@@ -191,17 +233,21 @@ public class AdminForm extends javax.swing.JFrame {
 
         pnlEditButtons.setLayout(new java.awt.GridLayout(5, 1, 6, 6));
 
+        btnAdd.setBackground(new java.awt.Color(0, 102, 0));
+        btnAdd.setForeground(new java.awt.Color(255, 255, 255));
         btnAdd.setText("Добави");
         btnAdd.addActionListener(this::btnAddActionPerformed);
         pnlEditButtons.add(btnAdd);
 
-        btnUpdate.setText("Запази промените");
-        btnUpdate.addActionListener(this::btnUpdateActionPerformed);
-        pnlEditButtons.add(btnUpdate);
-
+        btnDelete.setBackground(new java.awt.Color(153, 0, 51));
+        btnDelete.setForeground(new java.awt.Color(255, 255, 255));
         btnDelete.setText("Изтрий");
         btnDelete.addActionListener(this::btnDeleteActionPerformed);
         pnlEditButtons.add(btnDelete);
+
+        btnUpdate.setText("Запази промените");
+        btnUpdate.addActionListener(this::btnUpdateActionPerformed);
+        pnlEditButtons.add(btnUpdate);
 
         btnClear.setText("Изчисти полетата");
         btnClear.addActionListener(this::btnClearActionPerformed);
@@ -215,6 +261,7 @@ public class AdminForm extends javax.swing.JFrame {
 
         getContentPane().add(pnlEdit, java.awt.BorderLayout.EAST);
 
+        pnlStatus.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 10, 10, 10));
         pnlStatus.setLayout(new java.awt.BorderLayout(2, 2));
 
         lblCount.setText("Книги: 0");
@@ -254,6 +301,12 @@ public class AdminForm extends javax.swing.JFrame {
             if (b == null) {
                 return;
             }
+            if (bookExists(b)) {
+                JOptionPane.showMessageDialog(this, "Тази книга вече съществува.",
+                        "Внимание", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+
             try {
                 bookRepo.add(b);
             } catch (SQLException ex) {
@@ -319,7 +372,21 @@ public class AdminForm extends javax.swing.JFrame {
     }//GEN-LAST:event_btnClearActionPerformed
 
     private void btnExportActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnExportActionPerformed
-        // БОНУС: експорт на таблицата с книги в CSV
+         try {
+            PrintWriter out = new PrintWriter("books.csv", "UTF-8");
+            out.print('\uFEFF');
+            out.println("Номер;Заглавие;Автор;Жанр;Година;Цена;Брой");
+            for (Book b : books) {
+                out.println(b.getBookId() + ";" + b.getTitle() + ";" + b.getAuthor() + ";"
+                        + b.getGenre() + ";" + b.getPublishYear() + ";"
+                        + b.getPrice() + ";" + b.getQuantity());
+            }
+            out.close();
+            JOptionPane.showMessageDialog(this, "Файлът books.csv е записан.");
+        } catch (IOException ex) {
+            JOptionPane.showMessageDialog(this, "Грешка при запис: " + ex.getMessage());
+        }
+        
     
       
     }//GEN-LAST:event_btnExportActionPerformed
@@ -396,53 +463,26 @@ public class AdminForm extends javax.swing.JFrame {
             JOptionPane.showMessageDialog(this, "Година, цена(използвайте '.' вместо ',') и брой трябва да са числа .");
             return null;
         }
-        
-        
     }
+        private boolean bookExists(Book book) {
+            for (Book b : books) {
+                if (b.getTitle().equalsIgnoreCase(book.getTitle())
+                        && b.getAuthor().equalsIgnoreCase(book.getAuthor())) {
+                    return true;
+                }
+            }
+            return false;
+        }
+        
+      private void loadUser(){
+            lblWelcome.setText("Добре дошли, " + user.getFullName());
+            lblWelcome.setText("Служител: " + user.getFullName());
+            lblPhoto.setIcon(Images.load(user.getPhoto(), 56, 56));
+        }
     /**
      * @param args the command line arguments
      */
-    public static void main(String args[]) {
-        /* Set the Nimbus look and feel */
-        //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
-        /* If Nimbus (introduced in Java SE 6) is not available, stay with the default look and feel.
-         * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html 
-         */
-        try {
-            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
-                if ("Nimbus".equals(info.getName())) {
-                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
-                    break;
-                }
-            }
-        } catch (ReflectiveOperationException | javax.swing.UnsupportedLookAndFeelException ex) {
-            logger.log(java.util.logging.Level.SEVERE, null, ex);
-        }
-        //</editor-fold>
 
-        /* Create and display the form */
-         FlatLightLaf.setup();
-        java.awt.EventQueue.invokeLater(() -> {
-            Path file = Path.of("bookstore.db");
-            if (!Files.exists(file)) {
-                JOptionPane.showMessageDialog(null,
-                        "Няма файл с база:\n" + file.toAbsolutePath(),
-                        "Грешка при стартиране", JOptionPane.ERROR_MESSAGE);
-                return;
-            }
-            Connect db;
-            try {
-                db = new Connect();
-            } catch (SQLException ex) {
-                JOptionPane.showMessageDialog(null,
-                        "Няма връзка с базата.\n" + ex.getMessage(),
-                        "Грешка при стартиране", JOptionPane.ERROR_MESSAGE);
-                return;
-            }
-            Runtime.getRuntime().addShutdownHook(new Thread(() -> db.close()));
-            new AdminForm(db).setVisible(true);
-        });
-    }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnAdd;

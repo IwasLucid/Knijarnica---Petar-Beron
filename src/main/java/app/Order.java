@@ -80,8 +80,9 @@ public class Order {
             quantity, String.format("%.2f €", total)};
     }
 
-    @Override
+   @Override
     public String toString() {
-        return "поръчка №" + orderId + " (" + bookTitle + ")";
+        return "№" + orderId + " | " + orderDate + " | " + clientName + " | "
+                + bookTitle + " | " + quantity + " бр. | " + total + " €";
     }
 }
