@@ -325,6 +325,7 @@ public class AdminForm extends javax.swing.JFrame {
             return;
         }
         Book selected = books.get(row);
+        
         if(selected == null) return;
         Book b = readFields();
         if(b==null)return;
@@ -334,6 +335,7 @@ public class AdminForm extends javax.swing.JFrame {
            
         }catch(SQLException ex){
             showError(ex);
+            return;
         }
         load();
         clearFields();
@@ -351,6 +353,16 @@ public class AdminForm extends javax.swing.JFrame {
         if (book == null) {
             return;
         }
+       try{
+           int count = orderRepo.countByBook(book.getBookId());
+           if(count < 0 ){
+               JOptionPane.showMessageDialog(this, "Тази книга няма поръчки", "Внимание", JOptionPane.WARNING_MESSAGE);
+               return;
+           }
+       }catch(SQLException ex){
+           showError(ex);
+           return;
+       }
         int answer = JOptionPane.showConfirmDialog(this, "Да изтрия ли „" + book + "“?",
                 "Изтриване", JOptionPane.YES_NO_OPTION);
         if (answer != JOptionPane.YES_OPTION) {
@@ -386,8 +398,6 @@ public class AdminForm extends javax.swing.JFrame {
         } catch (IOException ex) {
             JOptionPane.showMessageDialog(this, "Грешка при запис: " + ex.getMessage());
         }
-        
-    
       
     }//GEN-LAST:event_btnExportActionPerformed
      private void showError(Exception ex) {
@@ -479,6 +489,7 @@ public class AdminForm extends javax.swing.JFrame {
             lblWelcome.setText("Служител: " + user.getFullName());
             lblPhoto.setIcon(Images.load(user.getPhoto(), 56, 56));
         }
+      
     /**
      * @param args the command line arguments
      */

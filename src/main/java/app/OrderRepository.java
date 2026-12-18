@@ -21,7 +21,7 @@ public class OrderRepository {
     
     private static final String SELECT_ORDERS = """
         SELECT o.OrderId, o.UserId, o.BookId, o.Quantity, o.Total, o.OrderDate,
-               b.Title, u.FullName
+        b.Title, u.FullName
         FROM Orders o
         JOIN Books b ON b.BookId = o.BookId
         JOIN Users u ON u.UserId = o.UserId

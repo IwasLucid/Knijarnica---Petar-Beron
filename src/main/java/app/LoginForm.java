@@ -162,8 +162,8 @@ public class LoginForm extends javax.swing.JFrame {
         
         if(username.isEmpty() || pwd.length == 0){
            txtUser.setBackground(Color.RED);
-            pwdPass.setBackground(Color.RED);
-            JOptionPane.showMessageDialog(this, "Грешно име или парола",
+           pwdPass.setBackground(Color.RED);
+           JOptionPane.showMessageDialog(this, "Грешно име или парола",
                     "Грешка", JOptionPane.ERROR_MESSAGE);
             return;
         }
