@@ -6,17 +6,12 @@ package app;
 import java.sql.*;
 import com.formdev.flatlaf.FlatLightLaf;
 import java.awt.Color;
-import java.awt.Font;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
 import javax.swing.BorderFactory;
 import javax.swing.JOptionPane;
 
-/**
- *
- * @author gogo0
- */
 public class LoginForm extends javax.swing.JFrame {
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(LoginForm.class.getName());
     private final Connect db;
@@ -179,7 +174,7 @@ public class LoginForm extends javax.swing.JFrame {
         if (user.isAdmin()) {
             new AdminForm(db,  user).setVisible(true);
         } else {
-            new ClientForm(db).setVisible(true);
+            new ClientForm(db, user).setVisible(true);
         }
         dispose();
         
