@@ -476,8 +476,8 @@ public class AdminForm extends javax.swing.JFrame {
     }
         private boolean bookExists(Book book) {
             for (Book b : books) {
-                if (b.getTitle().equalsIgnoreCase(book.getTitle())
-                        && b.getAuthor().equalsIgnoreCase(book.getAuthor())) {
+                if (b.getTitle().equals(book.getTitle())
+                        && b.getAuthor().equals(book.getAuthor())) {
                     return true;
                 }
             }

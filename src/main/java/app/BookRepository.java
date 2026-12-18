@@ -39,6 +39,17 @@ public class BookRepository {
         
     }
     
+    public List<String> loadGenres() throws SQLException {
+        String sql = "SELECT DISTINCT Genre FROM Books ORDER BY Genre";
+        List<String> result = new ArrayList<>();
+        try (PreparedStatement stmt = conn.prepareStatement(sql); ResultSet rs = stmt.executeQuery()) {
+            while (rs.next()) {
+                result.add(rs.getString("Genre"));
+            }
+        }
+        return result;
+    }
+    
     public int add(Book b) throws SQLException{
         
      String sql = """
@@ -81,6 +92,25 @@ public class BookRepository {
             stmt.setInt(7, b.getBookId());
             return stmt.executeUpdate();
         }
+    }
+   
+    public List<Book> loadByGenre(String genre) throws SQLException {
+        String sql = """
+                     SELECT BookId, Title, Author, Genre, PublishYear, Price, Quantity
+                     FROM Books
+                     WHERE Genre = ?
+                     ORDER BY Title
+                     """;
+        List<Book> books = new ArrayList<>();
+        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setString(1, genre);
+            try (ResultSet rs = stmt.executeQuery()) {
+                while (rs.next()) {
+                    books.add(readBook(rs));
+                }
+            }
+        }
+        return books;
     }
    
 }   

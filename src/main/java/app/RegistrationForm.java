@@ -17,10 +17,6 @@ import javax.swing.JOptionPane;
 import javax.swing.JTextField;
 import javax.swing.filechooser.FileNameExtensionFilter;
 
-/**
- *
- * @author gogo0
- */
 public class RegistrationForm extends javax.swing.JFrame {
     private final Connect db;
     private final UserRepository userRepo;

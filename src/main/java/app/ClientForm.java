@@ -1,9 +1,8 @@
 package app;
 
-import com.formdev.flatlaf.FlatLightLaf;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.sql.SQLException;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import javax.swing.JOptionPane;
@@ -16,21 +15,40 @@ import javax.swing.table.DefaultTableModel;
 public class ClientForm extends javax.swing.JFrame {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(ClientForm.class.getName());
-    private static final String[] COLUMNS = {"№", "Дата", "Книга", "Брой", "Сума", "Цена", "Наличност"};
-    private final DefaultTableModel model = new DefaultTableModel(COLUMNS, 0) {
+    
+    private static final String[] BOOK_COLUMNS = {"№", "Дата", "Книга", "Брой", "Сума", "Цена", "Наличност"};
+    private static final String[] ORDER_COLUMNS = {"№", "Дата", "Книга", "Брой", "Сума"};
+    
+    private final DefaultTableModel model = new DefaultTableModel(BOOK_COLUMNS, 0) {
         @Override
         public boolean isCellEditable(int row, int col) {
             return false;
         }
     };
-    private final BookRepository bookRepo;
-    private final Connect db;
     
-    public ClientForm(Connect db) {
+    private final DefaultTableModel orderModel = new DefaultTableModel(ORDER_COLUMNS, 0) {
+        @Override
+        public boolean isCellEditable(int row, int col) {
+            return false;
+        }
+    };
+    
+    private final BookRepository bookRepo;
+    private final OrderRepository orderRepo;
+    private final Connect db;
+    private final User user;
+    private final List<Order> orders = new ArrayList<>();
+    private final List<Book> books = new ArrayList<>();
+    
+    public ClientForm(Connect db, User user) {
         this.db = db;
+        this.user = user;
         initComponents();
         tblBooks.setModel(model);
+        tblOrders.setModel(orderModel);
         bookRepo = new BookRepository(db);
+        orderRepo = new OrderRepository(db);
+        fillGenres();
         reload();
     }
 
@@ -44,11 +62,8 @@ public class ClientForm extends javax.swing.JFrame {
         lblWelcome = new javax.swing.JLabel();
         btnLogout = new javax.swing.JButton();
         pnlSearch = new javax.swing.JPanel();
-        lblSearch = new javax.swing.JLabel();
-        txtSearch = new javax.swing.JTextField();
         lblGenre = new javax.swing.JLabel();
         cmbGenre = new javax.swing.JComboBox<>();
-        btnSearch = new javax.swing.JButton();
         pnlTables = new javax.swing.JPanel();
         pnlBooks = new javax.swing.JPanel();
         lblBooks = new javax.swing.JLabel();
@@ -84,20 +99,11 @@ public class ClientForm extends javax.swing.JFrame {
 
         pnlSearch.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.LEFT, 8, 5));
 
-        lblSearch.setText("Заглавие или автор:");
-        pnlSearch.add(lblSearch);
-
-        txtSearch.setColumns(18);
-        txtSearch.addActionListener(this::txtSearchActionPerformed);
-        pnlSearch.add(txtSearch);
-
         lblGenre.setText("Жанр:");
         pnlSearch.add(lblGenre);
-        pnlSearch.add(cmbGenre);
 
-        btnSearch.setText("Търси");
-        btnSearch.addActionListener(this::btnSearchActionPerformed);
-        pnlSearch.add(btnSearch);
+        cmbGenre.addActionListener(this::cmbGenreActionPerformed);
+        pnlSearch.add(cmbGenre);
 
         pnlTop.add(pnlSearch, java.awt.BorderLayout.SOUTH);
 
@@ -157,60 +163,121 @@ public class ClientForm extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnLogoutActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLogoutActionPerformed
-        
+        new LoginForm(db).setVisible(true);
+        dispose();        
     }//GEN-LAST:event_btnLogoutActionPerformed
 
-    private void txtSearchActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtSearchActionPerformed
-        
-    }//GEN-LAST:event_txtSearchActionPerformed
-
-    private void btnSearchActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSearchActionPerformed
-        
-    }//GEN-LAST:event_btnSearchActionPerformed
-
     private void btnBuyActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBuyActionPerformed
-        
+        int row = tblBooks.getSelectedRow();
+        int count = 0;
+
+        if (row < 0) {
+            JOptionPane.showMessageDialog(this, "Първо изберете книга.");
+            return;
+        }
+        Book b = books.get(row);
+        int answer = JOptionPane.showConfirmDialog(this,
+                String.format("Да купя ли „%s“ за %.2f евро?", b.getTitle(), b.getPrice()),
+                "Покупка", JOptionPane.YES_NO_OPTION);
+        if (answer != JOptionPane.YES_OPTION) {
+            return;
+        }
+        try {
+            if (b.getQuantity() <= 0) {
+                JOptionPane.showMessageDialog(this, "Книгата не е налична.",
+                        "Внимание", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+            b.setQuantity(b.getQuantity() - 1);
+            bookRepo.update(b);
+            count++;
+            double total = b.getPrice() * count;
+            String now = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm"));
+            orderRepo.insert(new Order(user.getUserId(), b.getBookId(), count, total, now));
+        } catch (SQLException e) {
+            JOptionPane.showMessageDialog(this, e.getMessage(),
+                    "Грешка в базата", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        reload();
+        JOptionPane.showMessageDialog(this, "Благодарим за покупката!");
     }//GEN-LAST:event_btnBuyActionPerformed
 
     private void btnCancelOrderActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCancelOrderActionPerformed
-        
+        int row = tblOrders.getSelectedRow();
+        if (row < 0) {
+            JOptionPane.showMessageDialog(this, "Първо изберете поръчка.");
+            return;
+        }
+        Order o = orders.get(row);
+        int answer = JOptionPane.showConfirmDialog(this,
+                String.format("Да откажа ли поръчка №%d (%s)?", o.getOrderId(), o.getBookTitle()),
+                "Отказ", JOptionPane.YES_NO_OPTION);
+        if (answer != JOptionPane.YES_OPTION) {
+            return;
+        }
+        try {
+            orderRepo.delete(o.getOrderId());
+        } catch (SQLException e) {
+            JOptionPane.showMessageDialog(this, e.getMessage(),
+                    "Грешка в базата", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        reload();
     }//GEN-LAST:event_btnCancelOrderActionPerformed
 
-    public static void main(String args[]) {
-        FlatLightLaf.setup();
-        java.awt.EventQueue.invokeLater(() -> {
-            Path file = Path.of("bookstore.db");
-            if (!Files.exists(file)) {
-                JOptionPane.showMessageDialog(null,
-                        "Няма файл с база:\n" + file.toAbsolutePath(),
-                        "Грешка при стартиране", JOptionPane.ERROR_MESSAGE);
-                return;
-            }
-            Connect db;
-            try {
-                db = new Connect();
-            } catch (SQLException ex) {
-                JOptionPane.showMessageDialog(null,
-                        "Няма връзка с базата.\n" + ex.getMessage(),
-                        "Грешка при стартиране", JOptionPane.ERROR_MESSAGE);
-                return;
-            }
-            Runtime.getRuntime().addShutdownHook(new Thread(() -> db.close()));
-            new ClientForm(db).setVisible(true);
-        });
-    }
+    private void cmbGenreActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cmbGenreActionPerformed
+        if (cmbGenre.getSelectedItem() == null) {
+            return;
+        }
+        reload();
+    }//GEN-LAST:event_cmbGenreActionPerformed
 
-    public void show(List<Book> data) {
+
+    public void show(List<Book> data, List<Order> orders) {
         model.setRowCount(0);
-        for(Book b : data) {
-            model.addRow(new Object[]{b.getBookId(), b.getTitle(), b.getAuthor(), b.getGenre(), b.getPublishYear(), b.getPrice(), b.getQuantity()});
+        orderModel.setRowCount(0);
+        books.clear();
+        this.orders.clear();
+        for (Book b : data) {
+            if ("Всички".equals(cmbGenre.getSelectedItem())) {
+                books.add(b);
+                model.addRow(new Object[]{b.getBookId(), b.getTitle(), b.getAuthor(), b.getGenre(), b.getPublishYear(), b.getPrice(), b.getQuantity()});
+            } else if (b.getGenre().equals(cmbGenre.getSelectedItem())) {
+                books.add(b);
+                model.addRow(new Object[]{b.getBookId(), b.getTitle(), b.getAuthor(), b.getGenre(), b.getPublishYear(), b.getPrice(), b.getQuantity()});
+            }
+        }
+        for (Order o : orders) {
+            this.orders.add(o);
+            orderModel.addRow(new Object[]{o.getOrderId(), o.getOrderDate(), o.getBookTitle(), o.getQuantity(), o.getTotal()});
+        }
+    }
+    
+    private void fillGenres() {
+        cmbGenre.removeAllItems();
+        cmbGenre.addItem("Всички");
+        try {
+            for (String genre : bookRepo.loadGenres()) {
+                cmbGenre.addItem(genre);
+            }
+        } catch (SQLException e) {
+            JOptionPane.showMessageDialog(this, e.getMessage(),
+                    "Грешка в базата", JOptionPane.ERROR_MESSAGE);
         }
     }
     
     private void reload() {
         try {
-            List<Book> data = bookRepo.loadAll();
-            show(data);
+            String genre = (String) cmbGenre.getSelectedItem();
+            List<Book> data;
+            if (genre == null || genre.equals("Всички")) {
+                data = bookRepo.loadAll();
+            } else {
+                data = bookRepo.loadByGenre(genre);
+            }
+            List<Order> orders = orderRepo.loadByUser(user.getUserId());
+            show(data, orders);
 
             if (data.isEmpty()) {
                 lblCount.setText("Показани: 0 от " + data.size());
@@ -221,12 +288,11 @@ public class ClientForm extends javax.swing.JFrame {
             JOptionPane.showMessageDialog(this, e.getMessage(),
                     "Грешка в базата", JOptionPane.ERROR_MESSAGE);
         }
-    }
+        }
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnBuy;
     private javax.swing.JButton btnCancelOrder;
     private javax.swing.JButton btnLogout;
-    private javax.swing.JButton btnSearch;
     private javax.swing.JComboBox<String> cmbGenre;
     private javax.swing.JLabel lblBooks;
     private javax.swing.JLabel lblClock;
@@ -234,7 +300,6 @@ public class ClientForm extends javax.swing.JFrame {
     private javax.swing.JLabel lblGenre;
     private javax.swing.JLabel lblOrders;
     private javax.swing.JLabel lblPhoto;
-    private javax.swing.JLabel lblSearch;
     private javax.swing.JLabel lblWelcome;
     private javax.swing.JPanel pnlBooks;
     private javax.swing.JPanel pnlBuy;
@@ -249,6 +314,5 @@ public class ClientForm extends javax.swing.JFrame {
     private javax.swing.JScrollPane scrOrders;
     private javax.swing.JTable tblBooks;
     private javax.swing.JTable tblOrders;
-    private javax.swing.JTextField txtSearch;
     // End of variables declaration//GEN-END:variables
 }

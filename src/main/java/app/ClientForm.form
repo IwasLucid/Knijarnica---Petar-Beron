@@ -87,36 +87,18 @@
             <Property name="horizontalGap" type="int" value="8"/>
           </Layout>
           <SubComponents>
-            <Component class="javax.swing.JLabel" name="lblSearch">
-              <Properties>
-                <Property name="text" type="java.lang.String" value="&#x417;&#x430;&#x433;&#x43b;&#x430;&#x432;&#x438;&#x435; &#x438;&#x43b;&#x438; &#x430;&#x432;&#x442;&#x43e;&#x440;:"/>
-              </Properties>
-            </Component>
-            <Component class="javax.swing.JTextField" name="txtSearch">
-              <Properties>
-                <Property name="columns" type="int" value="18"/>
-              </Properties>
-              <Events>
-                <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="txtSearchActionPerformed"/>
-              </Events>
-            </Component>
             <Component class="javax.swing.JLabel" name="lblGenre">
               <Properties>
                 <Property name="text" type="java.lang.String" value="&#x416;&#x430;&#x43d;&#x440;:"/>
               </Properties>
             </Component>
             <Component class="javax.swing.JComboBox" name="cmbGenre">
+              <Events>
+                <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="cmbGenreActionPerformed"/>
+              </Events>
               <AuxValues>
                 <AuxValue name="JavaCodeGenerator_TypeParameters" type="java.lang.String" value="&lt;String&gt;"/>
               </AuxValues>
-            </Component>
-            <Component class="javax.swing.JButton" name="btnSearch">
-              <Properties>
-                <Property name="text" type="java.lang.String" value="&#x422;&#x44a;&#x440;&#x441;&#x438;"/>
-              </Properties>
-              <Events>
-                <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnSearchActionPerformed"/>
-              </Events>
             </Component>
           </SubComponents>
         </Container>
