@@ -32,6 +32,4 @@
 | `AdminForm` | екран на служителя |
 | `ClientForm` | екран на клиента |
 | `Images` | зарежда снимки от `src/main/resources/images` с getResource |
-| `ClockWorker` | бонус: часовник със SwingWorker |
-| `CsvExport` | бонус: експорт на книгите в CSV |
 |
